@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture - Dashboard</title>
+    
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>Smart Agriculture</span>
+            </div>
+            <div class="connection-status">
+                <span id="connection-indicator" class="status-dot"></span>
+                <span id="connection-text">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Loading dashboard...</p>
+        </div>
+
+        <!-- Error Message Banner -->
+        <div id="error-banner" class="error-banner" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span id="error-message">Error loading data</span>
+            <button onclick="hideError()"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Sensor Cards Section -->
+        <section class="section">
+            <h2><i class="fas fa-satellite-dish"></i> Current Readings</h2>
+            
+            <div class="sensor-cards">
+                <!-- Soil Moisture Card -->
+                <div class="sensor-card" id="card-soil">
+                    <div class="card-icon soil">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Soil Moisture</h3>
+                        <p class="value" id="soil-value">--</p>
+                        <p class="unit">%</p>
+                    </div>
+                    <div class="card-status">
+                        <span class="status-badge" id="soil-status">Loading...</span>
+                    </div>
+                </div>
+
+                <!-- Temperature Card -->
+                <div class="sensor-card" id="card-temp">
+                    <div class="card-icon temp">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Temperature</h3>
+                        <p class="value" id="temp-value">--</p>
+                        <p class="unit">°C</p>
+                    </div>
+                    <div class="card-status">
+                        <span class="status-badge" id="temp-status">Loading...</span>
+                    </div>
+                </div>
+
+                <!-- Humidity Card -->
+                <div class="sensor-card" id="card-humidity">
+                    <div class="card-icon humidity">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="card-info">
+                        <h3>Humidity</h3>
+                        <p class="value" id="humidity-value">--</p>
+                        <p class="unit">%</p>
+                    </div>
+                    <div class="card-status">
+                        <span class="status-badge" id="humidity-status">Loading...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Last Update Time -->
+            <div class="last-update">
+                <i class="fas fa-clock"></i>
+                Last updated: <span id="last-update-time">--</span>
+                <button class="btn-refresh" onclick="fetchAllData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </section>
+
+        <!-- Chart Section -->
+        <section class="section">
+            <h2><i class="fas fa-chart-line"></i> Sensor History</h2>
+            <p class="section-desc">Last 24 hours of sensor data</p>
+            
+            <div class="chart-container">
+                <canvas id="sensorChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Debug/Testing Section -->
+        <section class="section debug-section">
+            <h2><i class="fas fa-code"></i> API Test</h2>
+            <div class="api-buttons">
+                <button class="btn btn-secondary" onclick="testAPI('/api/health')">
+                    <i class="fas fa-heartbeat"></i> Health
+                </button>
+                <button class="btn btn-secondary" onclick="testAPI('/api/latest')">
+                    <i class="fas fa-eye"></i> Latest
+                </button>
+                <button class="btn btn-secondary" onclick="testAPI('/api/history?limit=5')">
+                    <i class="fas fa-history"></i> History
+                </button>
+                <button class="btn btn-primary" onclick="sendTestData()">
+                    <i class="fas fa-upload"></i> Send Test Data
+                </button>
+            </div>
+            <div id="api-result" class="api-result">
+                <pre>Click a button to test API...</pre>
+            </div>
+        </section>
+
+        <!-- Notification Settings Section -->
+        <section class="section">
+            <h2><i class="fas fa-bell"></i> Notification Settings</h2>
+            <p class="section-desc">Configure alerts for your farm</p>
+            
+            <div class="notification-cards">
+                <div class="notif-card">
+                    <div class="notif-header">
+                        <i class="fab fa-telegram"></i>
+                        <h3>Telegram</h3>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="telegram-enabled" checked onchange="updateNotifSettings()">
+                        <span class="slider"></span>
+                    </label>
+                    <input type="text" id="telegram-chat-id" placeholder="Your Telegram Chat ID" class="input-field">
+                </div>
+                
+                <div class="notif-card">
+                    <div class="notif-header">
+                        <i class="fas fa-envelope"></i>
+                        <h3>Email (Resend)</h3>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="email-enabled" checked onchange="updateNotifSettings()">
+                        <span class="slider"></span>
+                    </label>
+                    <input type="email" id="email-to" placeholder="your@email.com" class="input-field">
+                </div>
+                
+                <div class="notif-card">
+                    <div class="notif-header">
+                        <i class="fas fa-sms"></i>
+                        <h3>SMS (Twilio)</h3>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="sms-enabled" onchange="updateNotifSettings()">
+                        <span class="slider"></span>
+                    </label>
+                    <input type="text" id="sms-phone" placeholder="+1234567890" class="input-field">
+                </div>
+            </div>
+            
+            <div class="notif-actions">
+                <button class="btn btn-primary" onclick="loadNotifSettings()">
+                    <i class="fas fa-sync"></i> Load Settings
+                </button>
+                <button class="btn btn-success" onclick="updateNotifSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+                <button class="btn btn-warning" onclick="sendTestNotification()">
+                    <i class="fas fa-paper-plane"></i> Send Test Alert
+                </button>
+            </div>
+            
+            <div id="notif-status" class="notif-status"></div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Smart Agriculture Monitoring System | Auto-refresh: 5 seconds</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

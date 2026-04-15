@@ -1,0 +1,13 @@
+# Requirements.txt
+# Install all dependencies with: pip install -r requirements.txt
+
+Flask==3.0.0
+Flask-Cors==4.0.0
+python-dotenv==1.0.0
+
+# MySQL Database
+mysql-connector-python==8.2.0
+
+# Optional dependencies
+# pyserial==3.5        (for Arduino serial communication)
+# requests==2.31.0
